@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://samiyev017-beep.github.io/farm/sitemap.xml

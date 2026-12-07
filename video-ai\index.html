@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UzVideo AI — Matndan Video Yaratish Studiyasi</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo">🎬</span>
+        <div>
+          <h1>UzVideo AI</h1>
+          <p>Aniq prompt asosida HD video yaratish studiyasi</p>
+        </div>
+      </div>
+      <div class="topbar-badge">✅ So‘ralgan sahnani aniq chizadi (boshqa mavzuga o‘tib ketmaydi)</div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Prompt & Controls -->
+      <section class="panel controls-panel">
+        <div class="field">
+          <label for="prompt-input">Video tavsifi (Prompt yozing):</label>
+          <textarea
+            id="prompt-input"
+            rows="4"
+            placeholder="Masalan: Qizil mashina tungi shaharda yomg‘ir ostida yuryapti"
+          >Qizil mashina tungi shaharda yomg‘ir ostida yuryapti</textarea>
+        </div>
+
+        <div class="quick-prompts">
+          <span class="qp-label">Namuna promptlar:</span>
+          <button class="qp-btn" data-prompt="Qizil mashina tungi shaharda yomg‘ir ostida yuryapti">🚗 Tungi shahar + Qizil mashina</button>
+          <button class="qp-btn" data-prompt="Katta oq raketa kosmosda yulduzlar va sayyoralar orasida uchyapti">🚀 Kosmos + Raketa</button>
+          <button class="qp-btn" data-prompt="Moviy dengizda oq kema quyosh botishida suzib ketyapti">⛵ Dengiz + Kema</button>
+          <button class="qp-btn" data-prompt="Quyoshli fermada traktor va shamol tegirmoni ishlayapti">🌾 Quyoshli Ferma</button>
+          <button class="qp-btn" data-prompt="Qorli tog‘lar va qishki o‘rmonda qor yog‘yapti">❄️ Qishki tog‘lar</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="duration-select">Davomiyligi</label>
+            <select id="duration-select">
+              <option value="5">5 soniya</option>
+              <option value="8" selected>8 soniya</option>
+              <option value="12">12 soniya</option>
+              <option value="15">15 soniya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ratio-select">Format (O‘lcham)</label>
+            <select id="ratio-select">
+              <option value="16:9" selected>16:9 (HD 1280×720)</option>
+              <option value="9:16">9:16 (Reels/Shorts 720×1280)</option>
+              <option value="1:1">1:1 (Kvadrat 720×720)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="caption-toggle">Matn / Subtitr</label>
+            <select id="caption-toggle">
+              <option value="on" selected>Ko‘rsatilsin</option>
+              <option value="off">Yashirilsin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="audio-toggle">Fon musiqasi</label>
+            <select id="audio-toggle">
+              <option value="on" selected>Yoqilgan</option>
+              <option value="off">O‘chirilgan</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Parsed Scene Transparency Box -->
+        <div class="parsed-box">
+          <div class="parsed-title">🧠 AI tushungan aniq sahna elementlari:</div>
+          <div id="parsed-tags" class="parsed-tags"></div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btn-preview" class="btn secondary">👁️ Oldindan ko‘rish</button>
+          <button id="btn-render" class="btn primary">🎬 Videoni Yaratish (.webm)</button>
+        </div>
+
+        <div id="render-status" class="render-status hidden">
+          <div class="status-row">
+            <span id="status-text">Video yozib olinmoqda...</span>
+            <span id="status-pct">0%</span>
+          </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+
+        <div id="download-box" class="download-box hidden">
+          <a id="download-link" class="btn success" download="uzvideo-ai.webm">⬇️ Tayyor videoni yuklab olish (.webm)</a>
+        </div>
+      </section>
+
+      <!-- Right: Live Video Stage -->
+      <section class="panel stage-panel">
+        <div class="stage-header">
+          <span>📺 Video ko‘rish oynasi</span>
+          <span id="stage-dims">1280 × 720 • 30 FPS</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="video-canvas" width="1280" height="720"></canvas>
+        </div>
+        <div class="player-bar">
+          <button id="btn-play-pause" class="mini-btn">⏸️ Pauza</button>
+          <input id="timeline-slider" type="range" min="0" max="100" value="0" />
+          <span id="time-display">0.0s / 8.0s</span>
+        </div>
+        <div id="recorded-preview-wrap" class="recorded-wrap hidden">
+          <div class="stage-header"><span>🎞️ Yaratilgan tayyor video:</span></div>
+          <video id="recorded-video" controls playsinline></video>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/promptParser.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
