@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Farm Life 3D — Oddiy Hayot va Ferma Simulyatori</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- Crosshair / Center Hint -->
+  <div id="crosshair" class="hidden">+</div>
+
+  <!-- Interactive Contextual World Prompt ([E]) -->
+  <div id="interact-prompt" class="interact-prompt hidden">
+    <span class="key-badge">E</span>
+    <span id="interact-label">Harakat qilish</span>
+  </div>
+
+  <!-- Top HUD -->
+  <header id="top-hud" class="hud-top hidden">
+    <div class="hud-group">
+      <button id="hud-farm-btn" class="hud-pill hud-farm-pill" title="Fermam ma'lumotlari">
+        <span class="pill-icon">🏡</span>
+        <span id="hud-farm-name">Quyoshli Ferma</span>
+      </button>
+      <div class="hud-pill hud-money-pill">
+        <span class="pill-icon">🪙</span>
+        <span id="hud-coins">500</span>
+        <span class="pill-unit">tanga</span>
+      </div>
+      <div class="hud-pill hud-level-pill">
+        <span class="pill-icon">⭐</span>
+        <div class="level-info">
+          <div class="level-row">
+            <span id="hud-level">Daraja 1</span>
+            <span id="hud-xp-text" class="xp-small">0 / 100 XP</span>
+          </div>
+          <div class="xp-bar"><div id="hud-xp-fill" class="xp-fill" style="width: 0%"></div></div>
+        </div>
+      </div>
+      <div class="hud-pill hud-time-pill">
+        <span id="hud-phase-icon" class="pill-icon">🌅</span>
+        <div class="time-info">
+          <span id="hud-day">1-kun</span>
+          <span id="hud-clock">07:30 • Ertalab</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="hud-btn" data-open-modal="farm">🌾 Fermam</button>
+      <button class="hud-btn" data-open-modal="shop">🛒 Do‘kon</button>
+      <button class="hud-btn" data-open-modal="market">⚖️ Bozor</button>
+      <button class="hud-btn" data-open-modal="quests">📋 Topshiriqlar <span id="quest-badge" class="badge hidden">!</span></button>
+      <button class="hud-btn hud-btn-menu" id="btn-open-menu">☰ Menyu</button>
+    </div>
+  </header>
+
+  <!-- Active Quest Mini Tracker (Top Left below HUD) -->
+  <aside id="quest-tracker" class="quest-tracker hidden">
+    <div class="qt-header">
+      <span>🎯 Joriy topshiriq</span>
+      <span id="qt-progress-text">0/5</span>
+    </div>
+    <div id="qt-title" class="qt-title">5 ta pomidor eking</div>
+    <div class="qt-bar"><div id="qt-bar-fill" class="qt-bar-fill" style="width:0%"></div></div>
+  </aside>
+
+  <!-- Controls Helper & FPS Badge (Top Right below HUD) -->
+  <aside id="controls-mini" class="controls-mini hidden">
+    <div class="cm-row"><b>WASD</b> yurish • <b>Shift</b> yugurish • <b>Space</b> sakrash</div>
+    <div class="cm-row"><b>Sichqoncha</b> kamera (bosing/ushlang) • <b>E</b> ishlash</div>
+    <div class="cm-fps">FPS: <span id="hud-fps">60</span> <span id="tractor-badge" class="hidden">• 🚜 Traktorda</span></div>
+  </aside>
+
+  <!-- Floating Robot Assistant Bubble -->
+  <div id="robot-bubble" class="robot-bubble hidden">
+    <div class="rb-avatar">🤖</div>
+    <div class="rb-body">
+      <div class="rb-name">Robo-Do‘st</div>
+      <div id="robot-bubble-text" class="rb-text">Salom! Ferma hayotiga xush kelibsiz!</div>
+    </div>
+    <button id="robot-bubble-close" class="rb-close" title="Yopish">✕</button>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Bottom HUD: Tools, Seeds, Water Can, Inventory, Robot Help Button -->
+  <footer id="bottom-hud" class="hud-bottom hidden">
+    <div class="bottom-panel">
+      <!-- Tools -->
+      <div class="hud-section">
+        <div class="section-label">Asboblar</div>
+        <div class="slot-row" id="tools-bar">
+          <button class="slot-btn active" data-tool="hand" title="Ekish / Yig‘ish / Umumiy (1)">
+            <span class="slot-key">1</span>
+            <span class="slot-icon">🌱</span>
+            <span class="slot-name">Ishlash</span>
+          </button>
+          <button class="slot-btn" data-tool="water" title="Sug‘orish idishi (2)">
+            <span class="slot-key">2</span>
+            <span class="slot-icon">🚿</span>
+            <span class="slot-name">Sug‘orish</span>
+          </button>
+          <button class="slot-btn" data-tool="harvest" title="Hosil yig‘ish o‘rog‘i (3)">
+            <span class="slot-key">3</span>
+            <span class="slot-icon">🧺</span>
+            <span class="slot-name">Yig‘ish</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Seeds Selector -->
+      <div class="hud-section seeds-section">
+        <div class="section-label">Urug‘lar (bosib tanlang)</div>
+        <div class="slot-row" id="seeds-bar"></div>
+      </div>
+
+      <!-- Water Can Gauge -->
+      <div class="hud-section water-section">
+        <div class="section-label">Suv idishi</div>
+        <div class="water-box">
+          <div class="water-header">
+            <span>💧 Suv</span>
+            <span id="hud-water-text">100 / 100</span>
+          </div>
+          <div class="water-bar">
+            <div id="hud-water-fill" class="water-fill" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Quick Summary -->
+      <div class="hud-section">
+        <div class="section-label">Inventar / Ombor</div>
+        <button id="btn-open-inventory" class="inv-quick-btn">
+          <span class="inv-icon">📦</span>
+          <div class="inv-stats">
+            <span id="hud-inv-count">0 / 60</span>
+            <span class="inv-sub">Ombor</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Dedicated Robot Help Button -->
+      <div class="hud-section">
+        <div class="section-label">Yordamchi</div>
+        <button id="btn-robot-help" class="robot-help-btn" title="Robo-Do‘stdan maslahat olish (H)">
+          <span class="rh-icon">🤖</span>
+          <span class="rh-label">Yordam</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main Menu Overlay -->
+  <div id="main-menu" class="menu-overlay">
+    <div class="menu-card">
+      <div class="menu-hero">
+        <div class="hero-badge">🌾 3D FERMA SIMULYATORI</div>
+        <h1>MY FARM LIFE 3D</h1>
+        <p class="menu-subtitle">Oddiy hayot, dehqonchilik, savdo va zamonaviy fermer xo‘jaligi</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="menu-btn-start" class="menu-btn primary">🌱 O‘YINNI BOSHLASH</button>
+        <button id="menu-btn-continue" class="menu-btn success hidden">▶️ DAVOM ETTIRISH</button>
+        <button id="menu-btn-saves" class="menu-btn">💾 SAQLANGANLAR</button>
+        <button id="menu-btn-farm" class="menu-btn">🏡 FERMAM</button>
+        <button id="menu-btn-shop" class="menu-btn">🛒 DO‘KON</button>
+        <button id="menu-btn-market" class="menu-btn">⚖️ BOZOR</button>
+        <button id="menu-btn-quests" class="menu-btn">📋 TOPSHIRIQLAR</button>
+        <button id="menu-btn-settings" class="menu-btn">⚙️ SOZLAMALAR</button>
+      </div>
+
+      <div class="menu-footer">
+        <span>💻 Kuchsiz noutbuklar uchun optimallashtirilgan Low-Poly 3D</span>
+        <span>💾 Progress avtomatik saqlanadi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Purpose Modal (FERMAM, DO‘KON, BOZOR, TOPSHIRIQLAR, SOZLAMALAR, OMBOR) -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-tabs">
+          <button class="modal-tab" data-tab="farm">🏡 Fermam</button>
+          <button class="modal-tab" data-tab="saves">💾 Saqlanganlar</button>
+          <button class="modal-tab" data-tab="shop">🛒 Do‘kon</button>
+          <button class="modal-tab" data-tab="market">⚖️ Bozor</button>
+          <button class="modal-tab" data-tab="quests">📋 Topshiriqlar</button>
+          <button class="modal-tab" data-tab="settings">⚙️ Sozlamalar</button>
+        </div>
+        <div class="modal-header-right">
+          <span class="modal-coins">🪙 <b id="modal-coins-val">500</b> tanga</span>
+          <button id="modal-close-btn" class="modal-close" title="Yopish (Esc)">✕</button>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 10-Second Robot Idle Help Modal -->
+  <div id="robot-help-modal" class="robot-help-overlay hidden">
+    <div class="robot-help-card">
+      <div class="rh-top">
+        <div class="rh-bot-avatar">🤖</div>
+        <div>
+          <div class="rh-title">Robo-Do‘st yordami</div>
+          <div id="rh-greeting" class="rh-greeting">Salom! Nima qilishni bilmay qoldingizmi? Men sizga yordam beraman!</div>
+        </div>
+      </div>
+      <div id="rh-advice" class="rh-advice">
+        Do‘konga borib urug‘ sotib oling va yeringizga eking.
+      </div>
+      <div class="rh-actions">
+        <button id="rh-quick-action" class="rh-btn-secondary hidden">Tezkor o‘tish</button>
+        <button id="rh-understand-btn" class="rh-btn-primary">TUSHUNDIM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Cinematic Overlay -->
+  <div id="sleep-overlay" class="sleep-overlay hidden">
+    <div class="sleep-badge">🌙 Tungi dam olish... Yangi tong otmoqda ☀️</div>
+  </div>
+
+  <!-- Scripts (Classic UMD order so both http:// and file:// work reliably) -->
+  <script src="lib/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/workers.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/robot.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
